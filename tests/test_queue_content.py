@@ -71,11 +71,19 @@ class QueueContentTest(unittest.TestCase):
 
     def test_queue_table_has_roomy_rows_and_multiline_text_editors(self):
         table = self.window.config_table
-        self.assertGreaterEqual(table.rowHeight(0), 44)
+        self.assertLessEqual(table.rowHeight(0), 42)
         self.assertGreaterEqual(table.columnWidth(CONFIG_TITLE_COL), 190)
         self.assertIsNotNone(table.itemDelegateForColumn(CONFIG_TITLE_COL))
         self.assertIsNotNone(table.itemDelegateForColumn(CONFIG_DESCRIPTION_COL))
         self.assertIsNotNone(table.itemDelegateForColumn(CONFIG_COMMENT_COL))
+
+    def test_queue_editor_stays_compact_inside_row(self):
+        table = self.window.config_table
+        delegate = table.itemDelegateForColumn(CONFIG_COMMENT_COL)
+        editor = delegate.createEditor(table.viewport(), table.viewOptions(), table.model().index(0, CONFIG_COMMENT_COL))
+        self.assertLessEqual(editor.maximumHeight(), 42)
+        self.assertEqual(editor.lineWrapMode(), QtWidgets.QPlainTextEdit.NoWrap)
+        editor.deleteLater()
 
     # ── 2. Nội dung comment chỉ đi vào cột Comment ──
     def test_apply_comment_goes_to_comment_column_only(self):

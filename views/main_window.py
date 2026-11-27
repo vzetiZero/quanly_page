@@ -43,20 +43,20 @@ CONFIG_SCHEDULE_COL = 7
 
 
 class QueueTextDelegate(QtWidgets.QStyledItemDelegate):
-    """Comfortable multi-line editor for long queue fields."""
+    """Compact one-row editor for long queue fields."""
 
     def createEditor(self, parent, option, index):
         editor = QtWidgets.QPlainTextEdit(parent)
-        table = parent.parent() if parent is not None else None
-        if isinstance(table, QtWidgets.QTableWidget):
-            table.setRowHeight(index.row(), 112)
-            editor.destroyed.connect(lambda _obj=None, t=table, r=index.row(): t.setRowHeight(r, 48))
-        editor.setMinimumHeight(100)
+        editor.setMinimumHeight(0)
+        editor.setMaximumHeight(42)
+        editor.setLineWrapMode(QtWidgets.QPlainTextEdit.NoWrap)
+        editor.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        editor.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
         editor.setFrameStyle(QtWidgets.QFrame.StyledPanel)
         editor.setTabChangesFocus(True)
         editor.setStyleSheet(
             "QPlainTextEdit { background:#ffffff; color:#1b1b1b; border:2px solid #4387f5; "
-            "border-radius:5px; padding:6px; selection-background-color:#cfe4ff; }"
+            "border-radius:4px; padding:2px 5px; selection-background-color:#cfe4ff; }"
         )
         return editor
 
@@ -68,9 +68,7 @@ class QueueTextDelegate(QtWidgets.QStyledItemDelegate):
         model.setData(index, editor.toPlainText().strip(), QtCore.Qt.EditRole)
 
     def updateEditorGeometry(self, editor, option, index):
-        rect = option.rect
-        rect.setHeight(max(rect.height(), 104))
-        editor.setGeometry(rect)
+        editor.setGeometry(option.rect.adjusted(0, 1, 0, -1))
 
 TOKEN_STATUS_LABELS = {
     "Valid": "Còn hiệu lực",
@@ -418,7 +416,7 @@ class FacebookPageManagerWindow(QtWidgets.QMainWindow):
         self.config_table.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
         self.config_table.setHorizontalScrollMode(QtWidgets.QAbstractItemView.ScrollPerPixel)
         self.config_table.setVerticalScrollMode(QtWidgets.QAbstractItemView.ScrollPerPixel)
-        self.config_table.verticalHeader().setDefaultSectionSize(48)
+        self.config_table.verticalHeader().setDefaultSectionSize(38)
         self.config_table.verticalHeader().setVisible(False)
         self.config_table.setMinimumHeight(280)
         self.config_table.setItemDelegateForColumn(CONFIG_TITLE_COL, QueueTextDelegate(self.config_table))
@@ -1401,7 +1399,7 @@ class FacebookPageManagerWindow(QtWidgets.QMainWindow):
         self._apply_config_row_color(row_idx, initial_status)
         self._set_table_value(row_idx, CONFIG_LINK_COL, row_data.get("link", ""))
         self._set_table_value(row_idx, CONFIG_POSTED_AT_COL, row_data.get("posted_at", ""))
-        self.config_table.setRowHeight(row_idx, 48)
+        self.config_table.setRowHeight(row_idx, 38)
 
     def _apply_config_row_color(self, row_idx: int, status: str) -> None:
         style = CONFIG_STATUS_STYLES.get(status)
