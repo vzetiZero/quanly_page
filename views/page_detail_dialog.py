@@ -53,21 +53,6 @@ class PageDetailDialog(QtWidgets.QDialog):
         self.setWindowTitle(f"Chi tiết Page: {page_name}")
         self.resize(1000, 720)
         self.setMinimumSize(820, 560)
-        self.setStyleSheet(
-            """
-            * { font-family: "Nunito"; font-size: 9pt; }
-            QDialog { background: #f8fafc; color: #0f172a; }
-            QGroupBox { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; font-weight: 800; }
-            QLabel { color: #334155; font-weight: 650; }
-            QTableWidget { background: #ffffff; alternate-background-color: #f8fafc; color: #0f172a; gridline-color: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 8px; }
-            QTableWidget::item { padding: 4px; }
-            QHeaderView::section { background: #e2e8f0; color: #0f172a; padding: 7px; border: 1px solid #cbd5e1; font-weight: 800; }
-            QPushButton { background: #0284c7; color: #ffffff; border: 1px solid #0284c7; border-radius: 8px; padding: 8px 14px; font-weight: 800; }
-            QPushButton:hover { background: #0ea5e9; }
-            QPushButton:disabled { background: #e2e8f0; border-color: #cbd5e1; color: #64748b; }
-            QComboBox { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px; }
-            """
-        )
         self._build_ui()
         self.details_ready.connect(self._on_details_ready)
         self.details_error.connect(self._on_details_error)
@@ -84,7 +69,7 @@ class PageDetailDialog(QtWidgets.QDialog):
 
         header = QtWidgets.QHBoxLayout()
         title_label = QtWidgets.QLabel(f"Page Details: {self.page_name}")
-        title_label.setStyleSheet("font-size: 13pt; font-weight: 800; color: #0f172a;")
+        title_label.setStyleSheet("font-size: 13pt; font-weight: 700; color: #1b1b1b;")
         header.addWidget(title_label)
         header.addStretch(1)
         self.refresh_btn = QtWidgets.QPushButton("Cập nhật")
@@ -175,7 +160,7 @@ class PageDetailDialog(QtWidgets.QDialog):
         self.video_sort_combo.currentIndexChanged.connect(self._apply_video_view)
         filter_row.addWidget(self.video_sort_combo)
         self.video_count_label = QtWidgets.QLabel("Tổng: 0 video")
-        self.video_count_label.setStyleSheet("color: #0284c7; font-weight: 800;")
+        self.video_count_label.setStyleSheet("color: #2563eb; font-weight: 700;")
         filter_row.addWidget(self.video_count_label)
         self.video_refresh_btn = QtWidgets.QPushButton("Tải lại danh sách")
         self.video_refresh_btn.clicked.connect(self._on_videos_clicked)

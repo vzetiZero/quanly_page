@@ -40,14 +40,30 @@ class LogTabTests(unittest.TestCase):
         tab = LogTab()
         tab.append_log("Đang đăng video", "info")
         tab.append_log("Lỗi API", "error")
-        text = tab.log_output.toPlainText()
-        self.assertIn("[INFO] Đang đăng video", text)
-        self.assertIn("[ERROR] Lỗi API", text)
+        self.assertEqual(tab.log_table.rowCount(), 2)
+        self.assertEqual(tab.log_table.item(0, 3).text(), "Đang đăng video")
+        self.assertEqual(tab.log_table.item(1, 1).text(), "●  Lỗi")
 
     def test_append_log_mức_không_biết_thì_mặc_định_info(self):
         tab = LogTab()
         tab.append_log("hehe", "debug")
-        self.assertIn("[INFO] hehe", tab.log_output.toPlainText())
+        self.assertEqual(tab.log_table.item(0, 1).text(), "●  Chi tiết")
+        self.assertEqual(tab.log_table.item(0, 3).text(), "hehe")
+
+    def test_append_log_được_hiển_thị_dạng_bảng_có_nội_dung_và_mức(self):
+        tab = LogTab()
+        tab.append_log("Lỗi API Facebook", "error")
+        self.assertEqual(tab.log_table.rowCount(), 1)
+        self.assertEqual(tab.log_table.item(0, 1).text(), "●  Lỗi")
+        self.assertEqual(tab.log_table.item(0, 3).text(), "Lỗi API Facebook")
+
+    def test_filter_lọc_theo_mức_lỗi(self):
+        tab = LogTab()
+        tab.append_log("Đang chạy", "info")
+        tab.append_log("Request lỗi", "error")
+        tab.level_filter.setCurrentIndex(tab.level_filter.findData("error"))
+        self.assertEqual(tab.log_table.rowCount(), 1)
+        self.assertEqual(tab.log_table.item(0, 3).text(), "Request lỗi")
 
     def test_load_history_nạp_tail_file_log(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -57,7 +73,7 @@ class LogTabTests(unittest.TestCase):
 
             tab = LogTab()
             tab.load_history(log_file, max_lines=4)
-            text = tab.log_output.toPlainText()
+            text = "\n".join(tab.log_table.item(row, 3).text() for row in range(tab.log_table.rowCount()))
             # Chỉ 4 dòng cuối được nạp.
             self.assertEqual(len(text.splitlines()), 4)
             self.assertIn("dong 6", text)
@@ -67,7 +83,7 @@ class LogTabTests(unittest.TestCase):
     def test_load_history_không_lỗi_khi_file_không_tồn_tại(self):
         tab = LogTab()
         tab.load_history("khong-co-file-this.log")  # không ném exception
-        self.assertEqual(tab.log_output.toPlainText(), "")
+        self.assertEqual(tab.log_table.rowCount(), 0)
 
 
 @unittest.skipUnless(IMPORTS_OK, f"khong import duoc giao dien: {IMPORT_ERROR if not IMPORTS_OK else ''}")
@@ -97,25 +113,24 @@ class LogAndRecentPostsWindowTests(unittest.TestCase):
 
     def test_log_từ_nút_đăng_hiện_trên_tab_log(self):
         self.window.log("Bắt đầu đăng 2 dòng trong hàng đợi", "info")
-        text = self.window.log_tab.log_output.toPlainText()
-        self.assertIn("[INFO] Bắt đầu đăng 2 dòng trong hàng đợi", text)
+        self.assertEqual(self.window.log_tab.log_table.item(0, 3).text(), "Bắt đầu đăng 2 dòng trong hàng đợi")
 
     def test_log_từ_thread_ngoài_qua_signal_vẫn_vào_tab(self):
         # Emit trực tiếp signal y như worker thread gọi log() — với cửa sổ
         # đang ở GUI thread thì connection trực tiếp chạy đồng bộ.
         self.window.log_message.emit("Page A: Đang đăng - Đang gửi yêu cầu tới Facebook", "info")
-        self.assertIn("Page A: Đang đăng", self.window.log_tab.log_output.toPlainText())
+        self.assertIn("Page A: Đang đăng", self.window.log_tab.log_table.item(0, 3).text())
 
     def test_on_post_status_đẩy_status_vào_tab_log(self):
         self.presenter.config._on_post_status("Page A", "Thành công", "Đăng thành công")
-        self.assertIn("[INFO] Page A: Thành công - Đăng thành công", self.window.log_tab.log_output.toPlainText())
+        self.assertIn("Page A: Thành công - Đăng thành công", self.window.log_tab.log_table.item(0, 3).text())
 
         self.presenter.config._on_post_status("Page B", "Thất bại", "Lỗi API")
-        self.assertIn("[ERROR] Page B: Thất bại - Lỗi API", self.window.log_tab.log_output.toPlainText())
+        self.assertIn("Page B: Thất bại - Lỗi API", self.window.log_tab.log_table.item(1, 3).text())
 
     def test_on_posting_complete_ghi_log_tổng_kết(self):
         self.window._on_posting_complete(2, 1)
-        self.assertIn("[WARN] Đăng xong: thành công 2, thất bại 1", self.window.log_tab.log_output.toPlainText())
+        self.assertIn("Đăng xong: thành công 2, thất bại 1", self.window.log_tab.log_table.item(0, 3).text())
 
     # ── Tab Lịch sử đăng ───────────────────────────────────────────
 

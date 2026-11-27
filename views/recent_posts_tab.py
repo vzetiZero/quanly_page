@@ -20,7 +20,7 @@ class RecentPostsTab(QtWidgets.QWidget):
 
     def _build_ui(self) -> None:
         layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(6)
 
         label = QtWidgets.QLabel("Danh sách các bài đăng thành công gần đây")
@@ -34,7 +34,7 @@ class RecentPostsTab(QtWidgets.QWidget):
         controls.addStretch(1)
 
         self.page_label = QtWidgets.QLabel("Trang 1")
-        self.page_label.setStyleSheet("color: #334155; font-weight: 800;")
+        self.page_label.setStyleSheet("color: #3b3b3b; font-weight: 600;")
         controls.addWidget(self.page_label)
 
         self.prev_btn = QtWidgets.QPushButton("‹")

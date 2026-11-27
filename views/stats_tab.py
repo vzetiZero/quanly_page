@@ -38,8 +38,8 @@ class StatsTab(QtWidgets.QWidget):
 
     def _build_ui(self) -> None:
         layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(6)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(10)
 
         desc = QtWidgets.QLabel(
             "\"Video trên page\" và \"View video\" lấy từ Facebook (số thật trên page). "
@@ -47,7 +47,7 @@ class StatsTab(QtWidgets.QWidget):
             "Cần quyền read_insights (view) và pages_read_engagement (followers/fan)."
         )
         desc.setWordWrap(True)
-        desc.setStyleSheet("color: #334155; font-weight: 650;")
+        desc.setStyleSheet("color: #4b5563;")
         layout.addWidget(desc)
 
         controls = QtWidgets.QHBoxLayout()
@@ -59,7 +59,7 @@ class StatsTab(QtWidgets.QWidget):
         controls.addWidget(self.refresh_selected_btn)
         controls.addStretch(1)
         self.status_label = QtWidgets.QLabel("")
-        self.status_label.setStyleSheet("color: #0284c7; font-weight: 800;")
+        self.status_label.setStyleSheet("color: #2563eb; font-weight: 700;")
         controls.addWidget(self.status_label)
         layout.addLayout(controls)
 

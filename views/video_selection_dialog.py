@@ -39,7 +39,7 @@ class VideoSelectionDialog(QtWidgets.QDialog):
             f"Sẽ chia cho {self._page_count} page đã chọn."
         )
         header.setWordWrap(True)
-        header.setStyleSheet("font-weight: 800; color: #0f172a;")
+        header.setStyleSheet("font-weight: 700; color: #1b1b1b;")
         layout.addWidget(header)
 
         hint = QtWidgets.QLabel(
@@ -47,7 +47,7 @@ class VideoSelectionDialog(QtWidgets.QDialog):
             "Video đã đăng ở tất cả các page sẽ không còn được chia lại."
         )
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: #334155;")
+        hint.setStyleSheet("color: #4b5563;")
         layout.addWidget(hint)
 
         controls = QtWidgets.QHBoxLayout()
@@ -59,7 +59,7 @@ class VideoSelectionDialog(QtWidgets.QDialog):
         controls.addWidget(self.clear_btn)
         controls.addStretch(1)
         self.count_label = QtWidgets.QLabel("Đã chọn 0 video")
-        self.count_label.setStyleSheet("color: #0284c7; font-weight: 800;")
+        self.count_label.setStyleSheet("color: #2563eb; font-weight: 700;")
         controls.addWidget(self.count_label)
         layout.addLayout(controls)
 
@@ -82,6 +82,7 @@ class VideoSelectionDialog(QtWidgets.QDialog):
         apply_small_button_style(self.cancel_btn)
         self.ok_btn = QtWidgets.QPushButton("Xác nhận chia video")
         apply_small_button_style(self.ok_btn)
+        self.ok_btn.setProperty("primary", True)
         buttons.addWidget(self.cancel_btn)
         buttons.addWidget(self.ok_btn)
         layout.addLayout(buttons)

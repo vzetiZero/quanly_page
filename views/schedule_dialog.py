@@ -32,15 +32,15 @@ class SchedulePlanDialog(QtWidgets.QDialog):
 
     def _build_ui(self) -> None:
         layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(10, 10, 10, 10)
-        layout.setSpacing(8)
+        layout.setContentsMargins(18, 18, 18, 18)
+        layout.setSpacing(10)
 
         header = QtWidgets.QLabel(
             f"Hàng đợi đang có <b>{self._count}</b> dòng đủ video. "
             "Các dòng sẽ được gán giờ theo thứ tự trong bảng."
         )
         header.setWordWrap(True)
-        header.setStyleSheet("color:#334155; font-weight:650;")
+        header.setStyleSheet("color:#3b3b3b; font-weight:600;")
         layout.addWidget(header)
 
         mode_group = QtWidgets.QGroupBox("Cách bố trí")
@@ -118,7 +118,7 @@ class SchedulePlanDialog(QtWidgets.QDialog):
 
         self.preview_label = QtWidgets.QLabel()
         self.preview_label.setWordWrap(True)
-        self.preview_label.setStyleSheet("color:#0f172a; background:#f1f5f9; border-radius:6px; padding:6px;")
+        self.preview_label.setStyleSheet("color:#1b1b1b; background:#f3f5f8; border:1px solid #e1e5eb; border-radius:6px; padding:10px;")
         layout.addWidget(self.preview_label)
 
         buttons = QtWidgets.QDialogButtonBox(
@@ -126,6 +126,7 @@ class SchedulePlanDialog(QtWidgets.QDialog):
         )
         buttons.button(QtWidgets.QDialogButtonBox.Ok).setText("Lên lịch")
         buttons.button(QtWidgets.QDialogButtonBox.Cancel).setText("Huỷ")
+        buttons.button(QtWidgets.QDialogButtonBox.Ok).setProperty("primary", True)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

@@ -18,7 +18,7 @@ class SettingsTab(QtWidgets.QWidget):
 
     def _build_ui(self) -> None:
         layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(8)
 
         utility_group = QtWidgets.QGroupBox("Tiện ích")
@@ -26,7 +26,7 @@ class SettingsTab(QtWidgets.QWidget):
 
         desc = QtWidgets.QLabel("Các thao tác kiểm tra, kích hoạt và dọn cache được gom vào đây.")
         desc.setWordWrap(True)
-        desc.setStyleSheet("color: #334155; margin-bottom: 6px; font-weight: 650;")
+        desc.setStyleSheet("color: #4b5563; margin-bottom: 6px;")
         utility_layout.addWidget(desc)
 
         actions = QtWidgets.QHBoxLayout()
@@ -94,7 +94,7 @@ class SettingsTab(QtWidgets.QWidget):
 
         conc_desc = QtWidgets.QLabel("Bật chế độ đăng đồng thời để xử lý nhiều page cùng lúc.")
         conc_desc.setWordWrap(True)
-        conc_desc.setStyleSheet("color: #334155; margin-bottom: 6px; font-weight: 650;")
+        conc_desc.setStyleSheet("color: #4b5563; margin-bottom: 6px;")
         concurrency_layout.addWidget(conc_desc)
 
         self.concurrent_enabled_checkbox = QtWidgets.QCheckBox("Bật đăng đồng thời")
@@ -126,7 +126,7 @@ class SettingsTab(QtWidgets.QWidget):
         concurrency_layout.addLayout(controls)
         hint = QtWidgets.QLabel("Mẹo: dùng 2-4 luồng nếu mạng ổn định.")
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: #0284c7; font-size: 11px; font-weight: 700;")
+        hint.setStyleSheet("color: #2563eb; font-size: 11px; font-weight: 600;")
         concurrency_layout.addWidget(hint)
 
         layout.addWidget(concurrency_group)

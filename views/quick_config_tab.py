@@ -15,7 +15,7 @@ class QuickConfigTab(QtWidgets.QWidget):
 
     def _build_ui(self) -> None:
         layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(14)
 
         quick_group = QtWidgets.QGroupBox("Cấu hình nhanh cho toàn bộ page")
@@ -23,7 +23,7 @@ class QuickConfigTab(QtWidgets.QWidget):
 
         desc = QtWidgets.QLabel("Dùng khi nội dung đăng và nội dung comment giống nhau cho toàn bộ page.")
         desc.setWordWrap(True)
-        desc.setStyleSheet("color: #334155; margin-bottom: 6px; font-weight: 650;")
+        desc.setStyleSheet("color: #4b5563; margin-bottom: 6px;")
         quick_layout.addWidget(desc)
 
         quick_layout.addWidget(QtWidgets.QLabel("Nội dung bài đăng chung:"))

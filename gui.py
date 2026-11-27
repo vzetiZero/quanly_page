@@ -53,7 +53,10 @@ def main() -> None:
     _setup_ui_logger()
 
     app = QtWidgets.QApplication(sys.argv)
-    app.setFont(QtGui.QFont("Nunito", 9))
+    app.setStyle("Fusion")
+    app.setFont(QtGui.QFont("Segoe UI", 9))
+    from views.widgets import MAIN_STYLESHEET
+    app.setStyleSheet(MAIN_STYLESHEET)
 
     project_dir = _runtime_dir()
     _ensure_runtime_files(project_dir)

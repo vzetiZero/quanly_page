@@ -41,6 +41,37 @@ CONFIG_COMMENT_IMAGE_COL = 5
 CONFIG_POST_TYPE_COL = 6
 CONFIG_SCHEDULE_COL = 7
 
+
+class QueueTextDelegate(QtWidgets.QStyledItemDelegate):
+    """Comfortable multi-line editor for long queue fields."""
+
+    def createEditor(self, parent, option, index):
+        editor = QtWidgets.QPlainTextEdit(parent)
+        table = parent.parent() if parent is not None else None
+        if isinstance(table, QtWidgets.QTableWidget):
+            table.setRowHeight(index.row(), 112)
+            editor.destroyed.connect(lambda _obj=None, t=table, r=index.row(): t.setRowHeight(r, 48))
+        editor.setMinimumHeight(100)
+        editor.setFrameStyle(QtWidgets.QFrame.StyledPanel)
+        editor.setTabChangesFocus(True)
+        editor.setStyleSheet(
+            "QPlainTextEdit { background:#ffffff; color:#1b1b1b; border:2px solid #4387f5; "
+            "border-radius:5px; padding:6px; selection-background-color:#cfe4ff; }"
+        )
+        return editor
+
+    def setEditorData(self, editor, index):
+        editor.setPlainText(index.data(QtCore.Qt.EditRole) or index.data(QtCore.Qt.DisplayRole) or "")
+        editor.selectAll()
+
+    def setModelData(self, editor, model, index):
+        model.setData(index, editor.toPlainText().strip(), QtCore.Qt.EditRole)
+
+    def updateEditorGeometry(self, editor, option, index):
+        rect = option.rect
+        rect.setHeight(max(rect.height(), 104))
+        editor.setGeometry(rect)
+
 TOKEN_STATUS_LABELS = {
     "Valid": "Còn hiệu lực",
     "Cache": "Cache",
@@ -100,11 +131,9 @@ class FacebookPageManagerWindow(QtWidgets.QMainWindow):
         self._presenter = None
         self.setWindowTitle("Quản lý Page Facebook đa tài khoản")
         self.resize(1400, 950)
-        self.setStyleSheet(MAIN_STYLESHEET)
-
         self.status_label = QtWidgets.QLabel("Sẵn sàng")
         self.trial_status_label = QtWidgets.QLabel("Trial: đang kiểm tra...")
-        self.trial_status_label.setStyleSheet("background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; color: #334155; font-weight: 800;")
+        self.trial_status_label.setStyleSheet("background: #ffffff; border: 1px solid #e1e5eb; border-radius: 8px; padding: 6px 10px; color: #3b3b3b; font-weight: 700;")
 
         self._last_applied_comment = ""
         # Số liệu Followers/View đồng bộ từ tab Thống kê (khoá = tên page).
@@ -153,8 +182,8 @@ class FacebookPageManagerWindow(QtWidgets.QMainWindow):
         central = QtWidgets.QWidget(self)
         self.setCentralWidget(central)
         layout = QtWidgets.QVBoxLayout(central)
-        layout.setContentsMargins(8, 8, 8, 8)
-        layout.setSpacing(4)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(8)
 
         self.tabs = QtWidgets.QTabWidget(self)
         layout.addWidget(self.tabs)
@@ -170,8 +199,8 @@ class FacebookPageManagerWindow(QtWidgets.QMainWindow):
     def _build_post_tab(self) -> None:
         post_tab = QtWidgets.QWidget()
         post_layout = QtWidgets.QVBoxLayout(post_tab)
-        post_layout.setContentsMargins(0, 0, 0, 0)
-        post_layout.setSpacing(3)
+        post_layout.setContentsMargins(4, 4, 4, 4)
+        post_layout.setSpacing(8)
 
         token_row = QtWidgets.QHBoxLayout()
         self.token_input = QtWidgets.QPlainTextEdit()
@@ -338,8 +367,8 @@ class FacebookPageManagerWindow(QtWidgets.QMainWindow):
     def _build_queue_group(self) -> QtWidgets.QGroupBox:
         queue_group = QtWidgets.QGroupBox("Hàng đợi đăng (xem lại & đăng)")
         queue_layout = QtWidgets.QVBoxLayout(queue_group)
-        queue_layout.setContentsMargins(6, 6, 6, 6)
-        queue_layout.setSpacing(4)
+        queue_layout.setContentsMargins(10, 10, 10, 10)
+        queue_layout.setSpacing(8)
 
         ctrl_row = QtWidgets.QHBoxLayout()
         self.add_row_btn = QtWidgets.QPushButton("Thêm dòng")
@@ -355,6 +384,7 @@ class FacebookPageManagerWindow(QtWidgets.QMainWindow):
         ctrl_row.addWidget(self.stop_btn)
         self.post_config_btn = QtWidgets.QPushButton("Đăng")
         apply_small_button_style(self.post_config_btn)
+        self.post_config_btn.setProperty("primary", True)
         ctrl_row.addWidget(self.post_config_btn)
         queue_layout.addLayout(ctrl_row)
 
@@ -369,24 +399,58 @@ class FacebookPageManagerWindow(QtWidgets.QMainWindow):
         apply_small_button_style(self.schedule_clear_btn)
         schedule_row.addWidget(self.schedule_clear_btn)
         self.schedule_info_label = QtWidgets.QLabel("Chưa có lịch chờ")
-        self.schedule_info_label.setStyleSheet("color: #334155; font-weight: 650;")
         schedule_row.addWidget(self.schedule_info_label, 1)
         queue_layout.addLayout(schedule_row)
 
         self.config_table = QtWidgets.QTableWidget(0, len(CONFIG_HEADERS))
         self.config_table.setHorizontalHeaderLabels(CONFIG_HEADERS)
         self.config_table.setAlternatingRowColors(True)
-        self.config_table.setEditTriggers(QtWidgets.QAbstractItemView.AllEditTriggers)
-        self.config_table.setColumnWidth(2, 200)
-        self.config_table.setColumnWidth(3, 220)
-        self.config_table.setColumnWidth(CONFIG_POST_TYPE_COL, 110)
-        self.config_table.setColumnWidth(CONFIG_STATUS_COL, 110)
-        self.config_table.setColumnWidth(CONFIG_LINK_COL, 220)
-        self.config_table.setColumnWidth(CONFIG_POSTED_AT_COL, 130)
-        self.config_table.verticalHeader().setDefaultSectionSize(26)
+        self.config_table.setEditTriggers(
+            QtWidgets.QAbstractItemView.DoubleClicked
+            | QtWidgets.QAbstractItemView.EditKeyPressed
+            | QtWidgets.QAbstractItemView.SelectedClicked
+        )
+        self.config_table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectItems)
+        self.config_table.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
+        self.config_table.setWordWrap(False)
+        self.config_table.setTextElideMode(QtCore.Qt.ElideMiddle)
+        self.config_table.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+        self.config_table.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+        self.config_table.setHorizontalScrollMode(QtWidgets.QAbstractItemView.ScrollPerPixel)
+        self.config_table.setVerticalScrollMode(QtWidgets.QAbstractItemView.ScrollPerPixel)
+        self.config_table.verticalHeader().setDefaultSectionSize(48)
         self.config_table.verticalHeader().setVisible(False)
-        self.config_table.setMinimumHeight(160)
-        self.config_table.horizontalHeader().setStretchLastSection(True)
+        self.config_table.setMinimumHeight(280)
+        self.config_table.setItemDelegateForColumn(CONFIG_TITLE_COL, QueueTextDelegate(self.config_table))
+        self.config_table.setItemDelegateForColumn(CONFIG_DESCRIPTION_COL, QueueTextDelegate(self.config_table))
+        self.config_table.setItemDelegateForColumn(CONFIG_COMMENT_COL, QueueTextDelegate(self.config_table))
+        self.config_table.setItemDelegateForColumn(CONFIG_COMMENT_IMAGE_COL, QueueTextDelegate(self.config_table))
+        queue_header = self.config_table.horizontalHeader()
+        queue_header.setMinimumSectionSize(88)
+        queue_header.setSectionResizeMode(QtWidgets.QHeaderView.Interactive)
+        queue_header.setStretchLastSection(False)
+        for column, width in {
+            CONFIG_PAGE_COL: 150,
+            CONFIG_TITLE_COL: 220,
+            CONFIG_DESCRIPTION_COL: 220,
+            CONFIG_VIDEO_COL: 240,
+            CONFIG_COMMENT_COL: 220,
+            CONFIG_COMMENT_IMAGE_COL: 200,
+            CONFIG_POST_TYPE_COL: 120,
+            CONFIG_SCHEDULE_COL: 155,
+            CONFIG_STATUS_COL: 130,
+            CONFIG_LINK_COL: 220,
+            CONFIG_POSTED_AT_COL: 145,
+        }.items():
+            self.config_table.setColumnWidth(column, width)
+        self.config_table.setStyleSheet("""
+            QTableWidget { background:#ffffff; alternate-background-color:#f7f9fc;
+                gridline-color:#e7ebf1; border:1px solid #dfe4ec; border-radius:7px; }
+            QTableWidget::item { padding:7px 8px; }
+            QTableWidget::item:selected { background:#e5f1ff; color:#1b1b1b; }
+            QTableWidget QHeaderView::section { background:#f1f4f8; color:#374151;
+                padding:10px 8px; border:0; border-bottom:1px solid #dfe4ec; font-weight:600; }
+        """)
         self.config_table.cellDoubleClicked.connect(self._on_config_cell_double_clicked)
         queue_layout.addWidget(self.config_table)
         return queue_group
@@ -1337,7 +1401,7 @@ class FacebookPageManagerWindow(QtWidgets.QMainWindow):
         self._apply_config_row_color(row_idx, initial_status)
         self._set_table_value(row_idx, CONFIG_LINK_COL, row_data.get("link", ""))
         self._set_table_value(row_idx, CONFIG_POSTED_AT_COL, row_data.get("posted_at", ""))
-        self.config_table.setRowHeight(row_idx, 26)
+        self.config_table.setRowHeight(row_idx, 48)
 
     def _apply_config_row_color(self, row_idx: int, status: str) -> None:
         style = CONFIG_STATUS_STYLES.get(status)

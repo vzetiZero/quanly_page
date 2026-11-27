@@ -11,20 +11,9 @@ class TrialLicenseDialog(QtWidgets.QDialog):
         self.resize(380, 190)
         self.setModal(True)
         self.code = ""
-        self.setStyleSheet(
-            """
-            * { font-family: "Nunito"; font-size: 9pt; }
-            QDialog { background: #f8fafc; color: #0f172a; }
-            QLabel { color: #334155; font-weight: 700; }
-            QLineEdit { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; font-weight: 600; }
-            QPushButton { background: #0284c7; color: #ffffff; border: 1px solid #0284c7; border-radius: 6px; padding: 4px 10px; min-height: 22px; font-weight: 700; }
-            QPushButton:hover { background: #0ea5e9; }
-            """
-        )
-
         layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(12, 12, 12, 12)
-        layout.setSpacing(6)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(10)
         layout.addWidget(QtWidgets.QLabel("Nhập mã kích hoạt để sử dụng ứng dụng trong thời gian dùng thử."))
         layout.addWidget(QtWidgets.QLabel(""))
 

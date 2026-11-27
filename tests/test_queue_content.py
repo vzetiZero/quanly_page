@@ -69,6 +69,14 @@ class QueueContentTest(unittest.TestCase):
         self.assertEqual(self._cell(0, CONFIG_DESCRIPTION_COL), "")
         self.assertEqual(self._cell(0, CONFIG_COMMENT_COL), "")
 
+    def test_queue_table_has_roomy_rows_and_multiline_text_editors(self):
+        table = self.window.config_table
+        self.assertGreaterEqual(table.rowHeight(0), 44)
+        self.assertGreaterEqual(table.columnWidth(CONFIG_TITLE_COL), 190)
+        self.assertIsNotNone(table.itemDelegateForColumn(CONFIG_TITLE_COL))
+        self.assertIsNotNone(table.itemDelegateForColumn(CONFIG_DESCRIPTION_COL))
+        self.assertIsNotNone(table.itemDelegateForColumn(CONFIG_COMMENT_COL))
+
     # ── 2. Nội dung comment chỉ đi vào cột Comment ──
     def test_apply_comment_goes_to_comment_column_only(self):
         self.window.quick_post_content_input.setPlainText("Bai dang")
